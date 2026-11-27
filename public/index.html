@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaMarket — Modern Tech &amp; Workspace Store</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="announcement-bar">
+    <span>Free express shipping on orders over $150</span>
+    <span class="server-pill" id="serverStatusPill">
+      <span class="status-dot" id="serverStatusDot"></span>
+      <span id="serverStatusText">Checking server...</span>
+    </span>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" id="brandHomeLink">
+        <span class="brand-mark">N</span>
+        <span>NovaMarket</span>
+      </a>
+
+      <div class="search-wrap">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search headphones, keyboards, chargers..."
+          aria-label="Search products"
+        />
+      </div>
+
+      <nav class="header-actions">
+        <button type="button" class="btn btn-ghost hidden" id="adminToggleBtn">
+          Admin Panel
+        </button>
+        <button type="button" class="btn btn-ghost" id="accountBtn">
+          Sign In
+        </button>
+        <button type="button" class="btn btn-primary cart-btn" id="cartToggleBtn">
+          <span>Cart</span>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Storefront View -->
+    <section id="storefrontView">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="hero-eyebrow">Full-Stack Storefront • Express + SQLite</span>
+            <h1>Thoughtful gear for focused work &amp; everyday carry.</h1>
+            <p>
+              Explore curated audio, mechanical keyboards, wearables, and travel essentials.
+              Real-time inventory, instant checkout, and order tracking powered by Node.js.
+            </p>
+            <div class="hero-cta">
+              <a href="#catalog" class="btn btn-primary btn-lg">Browse Catalog</a>
+              <button type="button" class="btn btn-outline btn-lg" id="heroAccountBtn">
+                Demo Sign In
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-stats-card">
+            <div class="stat-item">
+              <span class="stat-value" id="heroProductCount">8</span>
+              <span class="stat-label">Curated Products</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">$150+</span>
+              <span class="stat-label">Free Shipping</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">SQLite</span>
+              <span class="stat-label">ACID Transactions</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">AWS EC2</span>
+              <span class="stat-label">Nginx + PM2 Ready</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="catalog-section container" id="catalog">
+        <div class="catalog-toolbar">
+          <div class="category-pills" id="categoryPills"></div>
+
+          <div class="sort-wrap">
+            <label for="sortSelect" class="sr-only">Sort products</label>
+            <select id="sortSelect" class="select-input">
+              <option value="featured">Sort: Featured</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="newest">Newest Arrivals</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="productGrid" class="product-grid" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <!-- Admin Dashboard View -->
+    <section id="adminView" class="container admin-section hidden">
+      <div class="admin-header">
+        <div>
+          <span class="hero-eyebrow">Store Management</span>
+          <h2>Admin Dashboard</h2>
+        </div>
+        <button type="button" class="btn btn-outline" id="backToStoreBtn">
+          Back to Storefront
+        </button>
+      </div>
+
+      <div class="kpi-grid" id="adminKpis">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Revenue</span>
+          <strong class="kpi-value" id="kpiRevenue">$0.00</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Orders</span>
+          <strong class="kpi-value" id="kpiOrders">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Pending Fulfillment</span>
+          <strong class="kpi-value" id="kpiPending">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Catalog Products</span>
+          <strong class="kpi-value" id="kpiProducts">0</strong>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3 id="productFormTitle">Add New Product</h3>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="cancelEditBtn">Cancel Edit</button>
+          </div>
+          <form id="adminProductForm" class="stack-form">
+            <input type="hidden" id="editProductId" />
+            <div class="form-row">
+              <div class="field">
+                <label for="prodName">Product Name</label>
+                <input type="text" id="prodName" required placeholder="e.g. Studio Monitor Stand" />
+              </div>
+              <div class="field">
+                <label for="prodCategory">Category</label>
+                <input type="text" id="prodCategory" required placeholder="Audio, Workspace, Wearables..." />
+              </div>
+            </div>
+            <div class="form-row triple">
+              <div class="field">
+                <label for="prodPriceDollars">Price (USD)</label>
+                <input type="number" id="prodPriceDollars" step="0.01" min="0" required placeholder="99.00" />
+              </div>
+              <div class="field">
+                <label for="prodStock">Stock Qty</label>
+                <input type="number" id="prodStock" min="0" required placeholder="20" />
+              </div>
+              <div class="field">
+                <label for="prodBadge">Badge (optional)</label>
+                <input type="text" id="prodBadge" placeholder="New, Popular..." />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="prodIcon">Artwork Icon</label>
+                <select id="prodIcon">
+                  <option value="headphones">Headphones</option>
+                  <option value="keyboard">Keyboard</option>
+                  <option value="watch">Smartwatch</option>
+                  <option value="lamp">Desk Lamp</option>
+                  <option value="charger">Charger</option>
+                  <option value="mic">Microphone</option>
+                  <option value="bag">Tech Bag</option>
+                  <option value="band">Fitness Band</option>
+                  <option value="box">Generic Box</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="prodColor">Accent Color</label>
+                <input type="color" id="prodColor" value="#4f46e5" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="prodDescription">Description</label>
+              <textarea id="prodDescription" rows="3" required placeholder="Concise product highlights..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" id="saveProductBtn">Save Product</button>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3>Inventory Management</h3>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminProductsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3>Customer Orders</h3>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>NovaMarket Full-Stack Demo • HTML/CSS/JS + Node.js/Express + SQLite</p>
+      <p>Configured for AWS EC2 (Ubuntu + Nginx + PM2 / Docker)</p>
+    </div>
+  </footer>
+
+  <!-- Cart Slide-Over Drawer -->
+  <div class="drawer-backdrop hidden" id="cartBackdrop"></div>
+  <aside class="drawer hidden" id="cartDrawer" aria-label="Shopping Cart">
+    <div class="drawer-header">
+      <h2>Your Cart</h2>
+      <button type="button" class="icon-btn" id="closeCartBtn" aria-label="Close cart">&times;</button>
+    </div>
+
+    <div class="drawer-body" id="cartDrawerBody">
+      <div id="cartItemsList" class="cart-items"></div>
+
+      <div id="cartEmptyState" class="empty-state hidden">
+        <p>Your cart is empty.</p>
+        <p class="muted">Add products from the catalog to start checkout.</p>
+      </div>
+
+      <div id="orderConfirmation" class="order-receipt hidden">
+        <div class="receipt-check">&#10003;</div>
+        <h3>Order Confirmed!</h3>
+        <p class="muted">Order Number: <strong id="receiptOrderNumber"></strong></p>
+        <p id="receiptSummary"></p>
+        <button type="button" class="btn btn-primary" id="continueShoppingBtn">Continue Shopping</button>
+      </div>
+    </div>
+
+    <div class="drawer-footer" id="cartFooter">
+      <div class="summary-rows">
+        <div class="summary-row"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
+        <div class="summary-row"><span>Shipping</span><span id="cartShipping">$0.00</span></div>
+        <div class="summary-row"><span>Tax (8%)</span><span id="cartTax">$0.00</span></div>
+        <div class="summary-row total"><span>Total</span><strong id="cartTotal">$0.00</strong></div>
+      </div>
+
+      <form id="checkoutForm" class="checkout-form">
+        <h4>Shipping Details</h4>
+        <input type="text" id="chkName" placeholder="Full Name" required />
+        <input type="email" id="chkEmail" placeholder="Email Address" required />
+        <input type="text" id="chkAddress" placeholder="Street Address" required />
+        <div class="form-row">
+          <input type="text" id="chkCity" placeholder="City" required />
+          <input type="text" id="chkPostal" placeholder="Postal Code" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="placeOrderBtn">
+          Place Order
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Account / Auth / Order History Modal -->
+  <div class="modal-backdrop hidden" id="accountModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+      <div class="modal-header">
+        <h2 id="accountModalTitle">Account</h2>
+        <button type="button" class="icon-btn" id="closeAccountModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Logged-out View -->
+        <div id="authFormsView">
+          <div class="tab-bar">
+            <button type="button" class="tab-btn active" id="loginTabBtn">Sign In</button>
+            <button type="button" class="tab-btn" id="registerTabBtn">Create Account</button>
+          </div>
+
+          <form id="loginForm" class="stack-form">
+            <div class="field">
+              <label for="loginEmail">Email</label>
+              <input type="email" id="loginEmail" required placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label for="loginPassword">Password</label>
+              <input type="password" id="loginPassword" required placeholder="••••••••" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+
+            <div class="demo-creds">
+              <span>Quick Fill Demo:</span>
+              <button type="button" class="btn btn-outline btn-sm" id="fillCustomerBtn">Customer</button>
+              <button type="button" class="btn btn-outline btn-sm" id="fillAdminBtn">Admin</button>
+            </div>
+          </form>
+
+          <form id="registerForm" class="stack-form hidden">
+            <div class="field">
+              <label for="regName">Full Name</label>
+              <input type="text" id="regName" required placeholder="Alex Rivera" />
+            </div>
+            <div class="field">
+              <label for="regEmail">Email</label>
+              <input type="email" id="regEmail" required placeholder="alex@example.com" />
+            </div>
+            <div class="field">
+              <label for="regPassword">Password (min 6 chars)</label>
+              <input type="password" id="regPassword" minlength="6" required placeholder="Create password" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+          </form>
+        </div>
+
+        <!-- Logged-in View -->
+        <div id="profileView" class="hidden">
+          <div class="profile-banner">
+            <div>
+              <strong id="profileName"></strong>
+              <p class="muted" id="profileEmail"></p>
+            </div>
+            <div class="profile-actions">
+              <span class="role-pill" id="profileRole"></span>
+              <button type="button" class="btn btn-outline btn-sm" id="logoutBtn">Sign Out</button>
+            </div>
+          </div>
+
+          <h3 class="orders-heading">My Order History</h3>
+          <div id="myOrdersList" class="my-orders-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

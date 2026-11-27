@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    container_name: novamarket-store
+    restart: unless-stopped
+    ports:
+      - "80:3000"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_PATH=/app/data/store.db
+    volumes:
+      - ./data:/app/data
